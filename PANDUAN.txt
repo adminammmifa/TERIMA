@@ -1,0 +1,76 @@
+=====================================================================
+ APLIKASI TERIMA UNTUK TABLET / HP  (logo AMM, layar penuh)
+=====================================================================
+
+ISI FOLDER (upload SEMUA file ini; PANDUAN.txt boleh ikut atau tidak):
+  index.html              halaman pembuka (membuka web app TERIMA di dalamnya)
+  manifest.json           pengaturan aplikasi (nama, ikon, layar penuh)
+  sw.js                   syarat agar bisa dipasang sebagai aplikasi
+  icon-192.png, icon-512.png, icon-maskable-512.png,
+  apple-touch-icon.png, favicon.png   ikon logo AMM
+
+---------------------------------------------------------------------
+SEBELUM MULAI
+---------------------------------------------------------------------
+- Di Code.gs, pastikan  ALLOW_EMBED: true  (sudah default).
+- Link web app sudah diisi di index.html (variabel APP_URL).
+  Kalau nanti link web app berubah, ganti di situ.
+
+---------------------------------------------------------------------
+LANGKAH 1 - BUAT AKUN & REPOSITORY GITHUB (sekali saja)
+---------------------------------------------------------------------
+1. Buka https://github.com  -> Sign up (boleh pakai email kantor).
+2. Setelah login, klik tombol "+" di kanan atas -> "New repository".
+3. Repository name: terima
+   Pilih: Public   (GitHub Pages gratis hanya untuk repository Public)
+   Klik "Create repository".
+
+---------------------------------------------------------------------
+LANGKAH 2 - UPLOAD FILE
+---------------------------------------------------------------------
+1. Di halaman repository, klik link "uploading an existing file".
+2. Seret (drag) semua file dari folder ini ke halaman tersebut.
+3. Klik "Commit changes".
+
+---------------------------------------------------------------------
+LANGKAH 3 - AKTIFKAN GITHUB PAGES
+---------------------------------------------------------------------
+1. Di repository, klik "Settings" -> menu kiri "Pages".
+2. Source: "Deploy from a branch".
+   Branch: "main"   Folder: "/ (root)"   -> Save.
+3. Tunggu 1-3 menit. Alamat aplikasi muncul di bagian atas, contoh:
+     https://NAMA-AKUN-ANDA.github.io/terima/
+
+---------------------------------------------------------------------
+LANGKAH 4 - PASANG DI TABLET HUAWEI
+---------------------------------------------------------------------
+1. Buka alamat https://NAMA-AKUN-ANDA.github.io/terima/ di browser tablet
+   (Huawei Browser atau Chrome).
+2. Tunggu sampai TERIMA terbuka.
+3. Pasang ke layar utama:
+   - Chrome: muncul tombol "📲 Pasang Aplikasi" di kanan bawah -> ketuk,
+     atau menu ⋮ -> "Instal aplikasi" / "Tambahkan ke Layar utama".
+   - Huawei Browser: menu (☰ / ⋮) -> "Tambah ke layar utama"
+     (nama menu bisa sedikit berbeda).
+4. Ikon logo AMM bernama TERIMA muncul di layar utama tablet.
+   Dibuka dari ikon ini -> layar penuh tanpa bilah alamat.
+
+---------------------------------------------------------------------
+JIKA ADA MASALAH
+---------------------------------------------------------------------
+- Layar putih / "refused to connect" / minta login Google:
+  1) Pastikan deploy web app aksesnya "Anyone".
+  2) Coba ganti APP_URL di index.html ke format tanpa domain:
+       https://script.google.com/macros/s/ID-DEPLOYMENT/exec
+     (ID-DEPLOYMENT = kode panjang AKfycb... dari link Anda),
+     lalu upload ulang index.html ke GitHub.
+  3) Sementara itu tombol "Buka langsung di browser" tetap bisa dipakai.
+- Ikon masih logo lama setelah ganti file: hapus ikon dari layar utama,
+  buka alamatnya lagi, lalu pasang ulang.
+- Update web app (Code.gs / Index.html) TIDAK perlu upload ulang ke GitHub,
+  selama link /exec tidak berubah (pakai "Manage deployments -> Edit -> New version").
+
+CATATAN
+- Repository Public berarti file di folder ini bisa dilihat orang lain.
+  Isinya hanya halaman pembuka + logo + link web app (tanpa data apa pun).
+  Data tetap di Google Spreadsheet Anda.

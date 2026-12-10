@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TERIMA - AMM MIFA</title>
+<meta name="description" content="TERIMA - Tanda Elektronik Resi & Invoice Masuk AMM">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0608">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TERIMA">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b0608;overflow:hidden;
+            font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#f5ecee}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0608}
+  #splash{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+          gap:14px;text-align:center;padding:24px;
+          background:radial-gradient(700px 400px at 50% 30%,rgba(190,18,60,.25),transparent 70%),#0b0608;
+          transition:opacity .4s}
+  #splash.hilang{opacity:0;pointer-events:none}
+  #splash img{width:110px;height:110px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 10px 40px rgba(225,29,72,.5)}
+  #splash h1{margin:6px 0 0;font-size:34px;letter-spacing:4px}
+  #splash h1 span{color:#e11d48}
+  #splash p{margin:0;font-size:12px;letter-spacing:1.5px;color:#a3878e;text-transform:uppercase}
+  .putar{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#e11d48;
+         animation:putar 0.9s linear infinite;margin-top:14px}
+  @keyframes putar{to{transform:rotate(360deg)}}
+  #pesan{font-size:13px;color:#a3878e;min-height:18px;max-width:420px;text-transform:uppercase}
+  .tombol{border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:14px;cursor:pointer;
+          background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;text-transform:uppercase;display:none}
+  .tombol.lain{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+  #pasang{position:fixed;right:14px;bottom:14px;z-index:20;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <img src="icon-512.png" alt="AMM">
+  <h1>TERIMA<span>.</span></h1>
+  <p>Tanda Elektronik Resi &amp; Invoice Masuk AMM</p>
+  <div class="putar" id="putar"></div>
+  <div id="pesan">Memuat aplikasi...</div>
+  <button class="tombol" id="coba" onclick="muat()">Coba lagi</button>
+  <button class="tombol lain" id="langsung" onclick="bukaLangsung()">Buka langsung di browser</button>
+</div>
+
+<iframe id="app" title="TERIMA" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"></iframe>
+
+<button class="tombol" id="pasang" onclick="pasang()">📲 Pasang Aplikasi</button>
+
+<script>
+/* =====================================================================
+   GANTI LINK DI BAWAH JIKA URL WEB APP BERUBAH (setelah deploy baru)
+   Pakai link "Web app URL" yang berakhiran /exec
+   ===================================================================== */
+var APP_URL = 'https://script.google.com/a/macros/amm.id/s/AKfycbzrrVJuCKTzQEB1cC1UsCo1Pyz4mTxOA6h7EhJ0ChNrGFbK5D8Rov0FmvOr2lq2-n_2Rw/exec';
+
+var frame = document.getElementById('app'), splash = document.getElementById('splash');
+var pesan = document.getElementById('pesan'), timer = null;
+
+function tampil(id, ya) { document.getElementById(id).style.display = ya ? 'inline-block' : 'none'; }
+
+function muat() {
+  tampil('coba', false); tampil('langsung', false);
+  document.getElementById('putar').style.display = 'block';
+  splash.classList.remove('hilang');
+  if (!navigator.onLine) {
+    pesan.textContent = 'Tidak ada koneksi internet. Periksa sinyal / WiFi lalu coba lagi.';
+    document.getElementById('putar').style.display = 'none';
+    tampil('coba', true);
+    return;
+  }
+  pesan.textContent = 'Memuat aplikasi...';
+  clearTimeout(timer);
+  timer = setTimeout(function () {          // terlalu lama -> beri pilihan
+    pesan.textContent = 'Koneksi lambat. Tunggu sebentar, atau buka langsung di browser.';
+    tampil('coba', true); tampil('langsung', true);
+  }, 20000);
+  frame.src = APP_URL + (APP_URL.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now();
+}
+
+frame.addEventListener('load', function () {
+  if (!frame.src) return;
+  clearTimeout(timer);
+  setTimeout(function () { splash.classList.add('hilang'); }, 400);
+});
+
+function bukaLangsung() { window.location.href = APP_URL; }
+
+window.addEventListener('online', function () { if (!frame.src || splash.className.indexOf('hilang') < 0) muat(); });
+
+/* ----- tombol "Pasang Aplikasi" (Chrome / browser yang mendukung) ----- */
+var promptPasang = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault(); promptPasang = e;
+  tampil('pasang', true);
+});
+function pasang() {
+  if (!promptPasang) return;
+  promptPasang.prompt();
+  promptPasang.userChoice.finally(function () { promptPasang = null; tampil('pasang', false); });
+}
+window.addEventListener('appinstalled', function () { tampil('pasang', false); });
+
+/* ----- service worker: syarat bisa dipasang sebagai aplikasi ----- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+
+muat();
+</script>
+</body>
+</html>
