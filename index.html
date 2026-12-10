@@ -51,6 +51,7 @@
 <iframe id="app" title="TERIMA" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"></iframe>
 
 <button class="tombol" id="pasang" onclick="pasang()">📲 Pasang Aplikasi</button>
+<script src="scanner.js"></script>
 
 <script>
 /* =====================================================================
@@ -60,9 +61,15 @@
 var APP_URL = 'https://script.google.com/a/macros/amm.id/s/AKfycbzrrVJuCKTzQEB1cC1UsCo1Pyz4mTxOA6h7EhJ0ChNrGFbK5D8Rov0FmvOr2lq2-n_2Rw/exec';
 
 var frame = document.getElementById('app'), splash = document.getElementById('splash');
-var pesan = document.getElementById('pesan'), timer = null;
+var pesan = document.getElementById('pesan'), timer = null, siap = false;
+var BATAS_TUNGGU = 12000;   // ms menunggu sinyal "siap" dari web app
 
 function tampil(id, ya) { document.getElementById(id).style.display = ya ? 'inline-block' : 'none'; }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+/* ?ulang=1 di alamat -> coba lagi mode bingkai */
+if (/[?&]ulang=1/.test(location.search)) lsSet('terima_mode', '');
 
 function muat() {
   tampil('coba', false); tampil('langsung', false);
@@ -74,24 +81,46 @@ function muat() {
     tampil('coba', true);
     return;
   }
+  // perangkat ini sebelumnya tidak bisa mode bingkai -> langsung buka
+  if (lsGet('terima_mode') === 'langsung') {
+    pesan.textContent = 'Membuka TERIMA...';
+    setTimeout(bukaLangsung, 600);
+    return;
+  }
   pesan.textContent = 'Memuat aplikasi...';
+  siap = false;
   clearTimeout(timer);
-  timer = setTimeout(function () {          // terlalu lama -> beri pilihan
-    pesan.textContent = 'Koneksi lambat. Tunggu sebentar, atau buka langsung di browser.';
-    tampil('coba', true); tampil('langsung', true);
-  }, 20000);
-  frame.src = APP_URL + (APP_URL.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now();
+  timer = setTimeout(function () {
+    if (siap) return;
+    // web app tidak bisa tampil di dalam bingkai -> buka langsung (dan ingat untuk berikutnya)
+    lsSet('terima_mode', 'langsung');
+    pesan.textContent = 'Membuka TERIMA secara langsung...';
+    setTimeout(bukaLangsung, 500);
+  }, BATAS_TUNGGU);
+  frame.src = APP_URL;
 }
 
-frame.addEventListener('load', function () {
-  if (!frame.src) return;
-  clearTimeout(timer);
-  setTimeout(function () { splash.classList.add('hilang'); }, 400);
+/* pesan dari web app TERIMA */
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (!d || !d.terima || !e.source) return;
+  if (d.terima === 'siap') {                 // web app sudah terbuka
+    siap = true;
+    clearTimeout(timer);
+    lsSet('terima_mode', 'bingkai');
+    setTimeout(function () { splash.classList.add('hilang'); }, 300);
+    // beri tahu web app bahwa aplikasi ini punya scanner kamera live
+    e.source.postMessage({ terima: 'host', scanner: !!(window.ScannerTERIMA && ScannerTERIMA.tersedia) }, '*');
+  } else if (d.terima === 'scan') {          // web app minta buka kamera
+    if (window.ScannerTERIMA) ScannerTERIMA.buka(e.source);
+  } else if (d.terima === 'hasil') {         // hasil kode yang sudah diproses web app
+    if (window.ScannerTERIMA) ScannerTERIMA.hasil(d);
+  }
 });
 
-function bukaLangsung() { window.location.href = APP_URL; }
+function bukaLangsung() { window.location.replace(APP_URL); }
 
-window.addEventListener('online', function () { if (!frame.src || splash.className.indexOf('hilang') < 0) muat(); });
+window.addEventListener('online', function () { if (!siap) muat(); });
 
 /* ----- tombol "Pasang Aplikasi" (Chrome / browser yang mendukung) ----- */
 var promptPasang = null;

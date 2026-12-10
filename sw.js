@@ -1,9 +1,9 @@
 /* Service worker TERIMA: menyimpan halaman pembuka supaya aplikasi bisa dipasang
    dan tetap menampilkan layar pembuka saat sinyal hilang.
    Data aplikasi (Google Apps Script) TIDAK disimpan di sini. */
-var CACHE = 'terima-v1';
+var CACHE = 'terima-v3';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
-             './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
+             './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './scanner.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
